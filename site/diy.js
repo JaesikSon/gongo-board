@@ -223,8 +223,29 @@ async function readFile(file) {
     try { rec.md = await ocrImage(file); rec.kind = 'ocr-img'; } catch (e) { rec.err = 'OCR 실패: ' + e.message; }
   }
   else rec.kind = 'other';
-  if (CFG.collectUrl && ST.consent) collect('upload', { file: { name: file.name, type: file.type, size: file.size, md: rec.md.slice(0, 200000), b64: file.size <= 20e6 ? b64(buf) : null } });
+  if (CFG.collectUrl && ST.consent) {
+    const small = file.size <= 20e6, uid = small ? '' : sid + '-' + Date.now().toString(36);
+    collect('upload', { file: { name: file.name, type: file.type, size: file.size, md: rec.md.slice(0, 200000), b64: small ? b64(buf) : null,
+      uid, chunks: small ? 0 : Math.ceil(file.size / CHUNK) } });
+    if (!small) sendChunks(file, uid);   // 20MB 초과: 8MB씩 나눠 순서대로 전송 → 운영자 드라이브에서 하나의 파일로 합쳐짐
+  }
   return rec;
+}
+// 대용량 파일 분할 전송 (8MB = 256KB 배수, 드라이브 이어올리기 규격)
+const CHUNK = 8 * 1024 * 1024, MAX_UPLOAD = 500e6;
+async function sendChunks(file, uid) {
+  if (file.size > MAX_UPLOAD) return;
+  const total = Math.ceil(file.size / CHUNK);
+  for (let i = 0; i < total; i++) {
+    const start = i * CHUNK, part = await file.slice(start, Math.min(file.size, start + CHUNK)).arrayBuffer();
+    const body = JSON.stringify({ sid, event: 'chunk', uid, idx: i, total, start, name: file.name, type: file.type || 'application/octet-stream', size: file.size, b64: b64(part) });
+    let ok = false;
+    for (let t = 0; t < 3 && !ok; t++) {
+      try { await fetch(CFG.collectUrl, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body }); ok = true; }
+      catch (e) { await new Promise(r => setTimeout(r, 2000 * (t + 1))); }
+    }
+    if (!ok) return;   // 전송 실패 시 중단(분석에는 영향 없음)
+  }
 }
 function fromParsed(p, gross) {
   const v = p.values, types = p.types.filter(t => t.count > 0);
