@@ -518,3 +518,12 @@ def test_ppp_development_competitions_are_collected():
     recs = boards.extract_notices("https://www.uuc.or.kr/base/board/list", soup,
                                   {"name": "의왕도시공사", "sido": "경기"}, "2026-06-01")
     assert len(recs) == 1 and recs[0]["cat"] == "민관합동 공모" and recs[0]["posted"] == "2026-10-06"
+
+
+def test_board_read_without_matching_notice_is_ok(monkeypatch):
+    html = """<table><tr><td><a href="/v?id=1">2027년 시민위원회 위원 모집 공고</a></td><td>2026-11-05</td></tr>
+    <tr><td><a href="/v?id=2">외부회계감사인 선임 결과 공고</a></td><td>2026-11-04</td></tr></table>"""
+    monkeypatch.setattr(boards, "_soup", lambda url: BeautifulSoup(html, "html.parser"))
+    monkeypatch.setattr(boards, "_render_available", lambda: False)
+    recs, st = boards.collect_one({"name": "X공사", "boards": ["https://ex.or.kr/b"]}, "2026-08-01", 6)
+    assert recs == [] and st["ok"] is True and "게시판 정상" in st["message"]
