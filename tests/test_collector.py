@@ -557,3 +557,9 @@ def test_news_ai_parse_and_dedup(tmp_path, monkeypatch):
     boom = lambda k, m, p: (_ for _ in ()).throw(AssertionError("다시 검색함"))
     r2 = news_ai.collect([], prev, datetime(2026, 12, 7, 14, 0), log=lambda *a: None, caller=boom)
     assert len(r2["records"]) == 1
+
+
+def test_ppp_excludes_job_programs():
+    from common import is_ppp_title
+    assert not is_ppp_title("2027년 상반기 공공근로사업 참여자 모집 공고")
+    assert not is_ppp_title("2027년 상반기 지역공동체일자리사업 참여자 모집 공고")

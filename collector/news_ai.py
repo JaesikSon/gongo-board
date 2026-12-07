@@ -13,7 +13,7 @@ import re
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from common import dev_category, env, org_type, sido_of
+from common import SMALL_USE_RX, dev_category, env, org_type, sido_of
 
 NAME = "AI 뉴스 검색"
 API_URL = "https://api.anthropic.com/v1/messages"
@@ -30,7 +30,7 @@ PROMPT = """오늘은 {today}이다. 한국 웹 뉴스와 기관 홈페이지를
 
 제외:
 - 아파트·오피스텔 분양(청약), 임대주택 입주자 모집, 단순 계획 발표·검토 단계(공고나 공모가 아직 안 난 것)
-- 소규모(대지 1,000㎡ 미만) 자투리 땅, 농지·임야 매각, 주차장·주유소·종교용지 단독 공고
+- 소규모(대지 1,000㎡ 미만) 자투리 땅, 농지·임야 매각, 단독주택·근린생활시설·주차장·주유소·종교용지만 있는 공고
 - 사업자 선정 결과 발표만 있는 기사
 
 검색어 예: 부지 매각 공고, 민간사업자 공모, 개발사업 공모 공고, 용지 공급 공고, 시청사 부지 공모, 역세권 개발 공모
@@ -129,6 +129,8 @@ def parse(text: str, urls: set[str], today: str, days: int) -> list[dict]:
             area = None
         if area is not None and area < 1000:
             continue
+        if SMALL_USE_RX.search(title) and not dev_category(title):
+            continue   # 단독주택·근린생활시설 용지 등 소규모 용도만 있는 공고
         sido = str(x.get("sido") or "").strip()[:10] or sido_of(org, title)
         nid = hashlib.md5(f"{org}|{title}".encode()).hexdigest()[:12]
         out.append({
