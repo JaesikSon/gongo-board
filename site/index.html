@@ -241,6 +241,7 @@ function filtered(){
   const pmin = +$('#pmin').value * unit || 0, pmax = +$('#pmax').value * unit || Infinity;
   const arch = isArch();
   let rows = source().filter(r =>
+    !(window.ADM && ADM.hidden(r)) &&
     (arch || tab === 'all' || r.kind === tab) &&
     (!sido || r.sido === sido) && (!ot || r.ot === ot) && (!cat || (r.cat || '용도 미표기') === cat) && (!jm || jimok(r) === jm) && (!zn || zoneOf(r) === zn) &&
     (arch ? (!res || resStat(r) === res)
@@ -378,7 +379,7 @@ function card(r){
   return `<article class="card">
     <div><a class="t" href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>
       <div class="meta">${meta}</div><div class="chips">${chipsOf(r, arch)}</div></div>
-    <div class="right">${right}</div>
+    <div class="right">${right}${window.ADM ? ADM.btn(r) : ''}</div>
     ${fsBlock(r)}
     ${!arch && (r.area || r.sum) && !/건물|주택 >|아파트|차량|동산/.test(r.usage || '') ? `<div class="diyl"><a href="diy.html?notice=${encodeURIComponent(r.id)}">사업성 DIY로 분석 →</a><span class="small">공고 조건을 채운 뒤 설계개요(가설계)를 올려 계산</span></div>` : ''}
     ${r.sum ? sumPanel(r) : ''}
@@ -958,6 +959,7 @@ load();
 </script>
 <script src="design.js?v=20261112b"></script>
 <script src="fs.js?v=20261112e"></script>
+<script src="admin.js?v=20261207a"></script>
 <script src="survey.js?v=20261207a"></script>
 </body>
 </html>

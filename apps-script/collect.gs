@@ -10,15 +10,68 @@
  *  4. 권한 승인 후 나오는 웹 앱 URL(https://script.google.com/macros/s/…/exec)을
  *     저장소 site/data/diy_config.json 의 "collectUrl" 에 넣고 커밋
  *  ※ 코드를 고친 뒤에는 배포 → 배포 관리 → 연필(수정) → 버전: 새 버전 → 배포 (URL 유지)
+ *  5. 관리자 모드: 프로젝트 설정(톱니바퀴) → 스크립트 속성 → ADMIN_PASSWORD 에 관리자 패스워드 입력
  *
  * 저장 위치
  *  - 시트 '설문_응답' : 이용자 등록·만족도 설문 (동의·소속·직급·성명·연락처·5문항·건의사항)
  *    ※ 개인정보 보유기간 1년 — 기간이 지난 행은 운영자가 삭제
  *  - 시트 'DIY_로그'  : 이벤트별 1행 (동의·단계 완료·결과·다운로드)
  *  - 시트 'DIY_파일'  : 업로드 파일 목록 + 드라이브 링크 + 변환 마크다운
+ *  - 시트 'gongo_hide' + 속성 GONGO_KW : 관리자가 제외한 공고(건별)·제외 키워드 — 사이트 모든 사용자 화면에 적용
  *  - 드라이브 폴더 '사업성DIY_업로드' : 원본 파일 (20MB 초과는 8MB씩 나눠 받아 하나로 합침, 최대 500MB)
  */
 const FOLDER_NAME = '사업성DIY_업로드';
+
+function doGet(e) {
+  try {
+    const p = (e && e.parameter) || {};
+    if (p.action === 'gongoHide') return json_(Object.assign({ ok: true }, gongoHide_(SpreadsheetApp.getActiveSpreadsheet())));
+    return json_({ ok: true, service: 'gongo-board' });
+  } catch (err) { return json_({ ok: false, error: String(err.message || err) }); }
+}
+
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k) || ''; }
+
+// ---------------- 관리자 모드 (시너지협의체 보드와 같은 방식) ----------------
+function adminAuth_(b) {
+  const pw = prop_('ADMIN_PASSWORD');
+  if (!pw) throw new Error('관리자 패스워드가 설정되지 않았습니다. 스크립트 속성 ADMIN_PASSWORD를 넣어 주세요.');
+  const cache = CacheService.getScriptCache();
+  const fails = Number(cache.get('ad_fail') || 0);
+  if (fails >= 10) throw new Error('패스워드 오류가 많아 10분간 잠겼습니다.');
+  if (String(b.password || '') !== pw) { cache.put('ad_fail', String(fails + 1), 600); throw new Error('관리자 패스워드가 맞지 않습니다.'); }
+  const token = Utilities.getUuid();
+  cache.put('ad_' + token, '1', 7200);
+  return { token: token };
+}
+function adminCheck_(token) {
+  if (!token || !CacheService.getScriptCache().get('ad_' + token)) throw new Error('관리자 확인이 만료되었습니다. 다시 로그인해 주세요.');
+}
+// 관심 없는 공고 제외: 건별(시트 gongo_hide: id·title·ts) + 키워드(속성 GONGO_KW)
+function gongoHideSheet_(ss) {
+  let sh = ss.getSheetByName('gongo_hide');
+  if (!sh) { sh = ss.insertSheet('gongo_hide'); sh.appendRow(['id', 'title', 'ts']); sh.setFrozenRows(1); }
+  return sh;
+}
+function gongoHide_(ss) {
+  const v = gongoHideSheet_(ss).getDataRange().getValues().slice(1).filter(r => r[0]);
+  let kw = [];
+  try { kw = JSON.parse(prop_('GONGO_KW') || '[]'); } catch (e) { kw = []; }
+  return { items: v.map(r => ({ id: String(r[0]), title: String(r[1] || ''), ts: r[2] instanceof Date ? Utilities.formatDate(r[2], 'Asia/Seoul', "yyyy-MM-dd'T'HH:mm:ss") : String(r[2] || '') })), kw: kw };
+}
+function setGongoHide_(ss, b) {
+  const id = String(b.id || ''); if (!id) throw new Error('공고 ID가 없습니다.');
+  const sh = gongoHideSheet_(ss), v = sh.getDataRange().getValues();
+  for (let i = v.length - 1; i >= 1; i--) if (String(v[i][0]) === id) sh.deleteRow(i + 1);
+  if (b.hide !== false) sh.appendRow([id, String(b.title || '').slice(0, 200), Utilities.formatDate(new Date(), 'Asia/Seoul', "yyyy-MM-dd'T'HH:mm:ss")]);
+  return gongoHide_(ss);
+}
+function setGongoKw_(ss, kw) {
+  const list = (Array.isArray(kw) ? kw : String(kw || '').split(/[,\n]/)).map(x => String(x).trim()).filter(Boolean).slice(0, 50);
+  PropertiesService.getScriptProperties().setProperty('GONGO_KW', JSON.stringify(list));
+  return gongoHide_(ss);
+}
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -26,6 +79,14 @@ function doPost(e) {
   try {
     const d = JSON.parse(e.postData.contents || '{}');
     const ss = SpreadsheetApp.getActiveSpreadsheet();
+    if (d.action) {   // 관리자 모드 (JSON 응답)
+      try {
+        if (d.action === 'adminAuth') return json_(Object.assign({ ok: true }, adminAuth_(d)));
+        if (d.action === 'gongoHide') { adminCheck_(d.token); return json_(Object.assign({ ok: true }, setGongoHide_(ss, d))); }
+        if (d.action === 'gongoKw') { adminCheck_(d.token); return json_(Object.assign({ ok: true }, setGongoKw_(ss, d.kw))); }
+        return json_({ ok: false, error: '알 수 없는 요청입니다.' });
+      } catch (err) { return json_({ ok: false, error: String(err.message || err) }); }
+    }
     const data = d.data || {};
     const r = data.result || {};
     const s3 = data.s3 || {};
