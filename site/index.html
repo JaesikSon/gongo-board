@@ -356,6 +356,7 @@ function card(r){
     r.area && !r.sum ? `${r.area.toLocaleString()}㎡ (${Math.round(r.area*0.3025).toLocaleString()}평)` : '',
     arch ? (closedOn(r) ? `${r.res && r.res.opbd ? '개찰' : r.kind === '결과공고' ? '게시' : '종료'} ${esc(closedOn(r))}` : '')
          : r.bgn ? `입찰 ${esc(r.bgn.slice(5))} ~ ${esc((r.end||'').slice(5))}` : (r.posted ? `게시 ${esc(r.posted)}` : ''),
+    r.memo ? esc(r.memo) : '',
   ].filter(Boolean).map(x => `<span>${x}</span>`).join('');
 
   let right = '';

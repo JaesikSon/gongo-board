@@ -216,6 +216,8 @@ def is_dev_onbid(rec: dict) -> bool:
 
 
 def is_land_record(r: dict) -> bool:
+    if r.get("src") == "AI 뉴스 검색":   # AI가 개발용 부지 공고만 골라 옴
+        return True
     if r.get("kind") == "물건":
         if DEV_ONLY:
             return is_dev_onbid(r)

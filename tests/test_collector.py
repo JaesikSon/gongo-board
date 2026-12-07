@@ -535,3 +535,25 @@ def test_city_site_ppp_title():
     assert dev_category("안양시청사 부지 기업허브 조성사업 사업자 모집 공고") == "민관합동 공모"
     assert not is_ppp_title("OO공원 부지 매점 위탁 운영 사업자 모집 공고")
     assert not is_ppp_title("시청사 부지 기업허브 조성사업 사업설명회 개최 안내")
+
+
+def test_news_ai_parse_and_dedup(tmp_path, monkeypatch):
+    import news_ai
+    from datetime import datetime
+    monkeypatch.setattr(news_ai, "STATE", tmp_path / "s.json")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "x")
+    text = """[{"title":"안양시청사 부지 기업허브 조성사업 민간사업자 공모","org":"안양시","sido":"경기","area_m2":56736.2,
+      "posted":"2026-11-30","end":"2027-03-31","url":"https://news.ex/a","memo":"사업계획 800점"},
+      {"title":"가짜 링크 공고 부지 매각","org":"X시","sido":"경기","area_m2":5000,"posted":"2026-12-01","end":"","url":"https://made.up/x"},
+      {"title":"이미 수집된 검단 AA30 공동주택용지 공급","org":"LH","sido":"인천","area_m2":30000,"posted":"2026-12-02","end":"","url":"https://news.ex/b"}]"""
+    caller = lambda k, m, p: (text, {"https://news.ex/a", "https://news.ex/b"})
+    existing = [{"src": "LH", "title": "인천검단 AA30 공동주택용지 공급공고"}]
+    r = news_ai.collect(existing, {}, datetime(2026, 12, 7, 8, 0), log=lambda *a: None, caller=caller)
+    titles = [x["title"] for x in r["records"]]
+    assert titles == ["안양시청사 부지 기업허브 조성사업 민간사업자 공모"]
+    assert r["records"][0]["cat"] == "민관합동 공모" and r["status"]["ok"]
+    # 같은 날 두 번째 수집은 검색하지 않고 유지
+    prev = {x["id"]: x for x in r["records"]}
+    boom = lambda k, m, p: (_ for _ in ()).throw(AssertionError("다시 검색함"))
+    r2 = news_ai.collect([], prev, datetime(2026, 12, 7, 14, 0), log=lambda *a: None, caller=boom)
+    assert len(r2["records"]) == 1

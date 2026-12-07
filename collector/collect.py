@@ -2,6 +2,7 @@
 
 결과
   site/data/notices.json  진행 중 공고·물건
+  site/data/news_ai_state.json  AI 뉴스 검색 마지막 실행일(하루 1회)
   site/data/archive.json  종료된 공고·물건 (종료일로부터 ARCHIVE_DAYS=90일 보관) + 낙찰결과
 
 규칙
@@ -24,6 +25,7 @@ import ai_summary  # noqa: E402
 import boards  # noqa: E402
 import lh  # noqa: E402
 import lhdetail  # noqa: E402
+import news_ai  # noqa: E402
 import onbid  # noqa: E402
 import results  # noqa: E402
 import zoning  # noqa: E402
@@ -161,6 +163,10 @@ def main() -> int:
     by_source = [(s["status"], s["records"]) for s in srcs]
     for st in b["statuses"]:
         by_source.append((st, [x for x in board_active if x["src"] == st["name"]]))
+    print("AI 뉴스 검색…")
+    nw = news_ai.collect([r for s in srcs for r in s["records"]] + board_active, prev_items, now)
+    statuses.append(nw["status"])
+    by_source.append((nw["status"], nw["records"]))
 
     active = merge_active(by_source, prev_items, stamp)
     act, arch = build(active, prev_items, archive, rs["results"], board_results, stamp, today, keep_days)
