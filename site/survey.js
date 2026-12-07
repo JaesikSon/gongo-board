@@ -14,7 +14,12 @@
     '화면 구성 및 사용 편의성',
     '업무 효율 향상에 대한 기여도',
   ];
-  try { if (localStorage.getItem(DONE_KEY)) return; } catch (e) { /* 저장소 차단 시 매번 표시 */ }
+  // 제출 기록: 브라우저 저장소 + 쿠키(1년) 두 군데에 남김 — 회사 PC 보안정책·인앱 브라우저 등으로 한쪽이 지워져도 다시 뜨지 않게
+  const done = () => { try { if (localStorage.getItem(DONE_KEY)) return true; } catch (e) { /* 차단 */ }
+    return document.cookie.split('; ').some(c => c.startsWith(DONE_KEY + '=')); };
+  const markDone = () => { try { localStorage.setItem(DONE_KEY, new Date().toISOString()); } catch (e) { /* 차단 */ }
+    document.cookie = `${DONE_KEY}=1; max-age=${60 * 60 * 24 * 365}; path=/; SameSite=Lax; Secure`; };
+  if (done()) { markDone(); return; }
 
   fetch('data/diy_config.json?v=' + Date.now()).then(r => r.ok ? r.json() : {}).catch(() => ({})).then(cfg => {
     if (!cfg || cfg.surveyOn === false || !cfg.collectUrl) return;
@@ -119,7 +124,7 @@
       });
       fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body })
         .then(() => {
-          try { localStorage.setItem(DONE_KEY, new Date().toISOString()); } catch (e2) { /* 무시 */ }
+          markDone();
           ov.remove(); css.remove();
           document.body.style.overflow = prevOverflow;
         })
