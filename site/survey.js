@@ -1,11 +1,11 @@
-/* 이용자 설문 팝업 — 개인정보 수집·이용 동의 + 소속·직급·성명 + 만족도 5문항 + 건의사항
+/* 이용자 설문 팝업 — 개인정보 수집·이용 동의 + 소속·직급·성명·연락처 + 만족도 5문항 + 건의사항
  * - 닫기/건너뛰기 없음. 동의하고 필수 항목을 채워 제출해야 사이트 이용 가능
  * - 제출 완료는 이 브라우저에 기록되어 다시 뜨지 않음
  * - 응답은 data/diy_config.json 의 collectUrl(운영자 Google Apps Script 웹앱)로 전송
  * - surveyOn 이 false 이거나 collectUrl 이 비어 있으면 팝업을 띄우지 않음(응답 유실 방지)
  */
 (function () {
-  const VER = 'survey_2026_12';
+  const VER = 'survey_2026_12b';
   const DONE_KEY = 'gongo_' + VER + '_done';
   const ITEMS = [
     '공고 수집 범위(기관·지역)',
@@ -67,11 +67,11 @@
 
 <fieldset><legend>개인정보 수집·이용 동의 <span class="sv-req">*</span></legend>
 <div class="sv-terms"><table>
-<tr><th>수집 항목</th><td>소속 회사명, 직급, 성명, 설문 응답</td></tr>
+<tr><th>수집 항목</th><td>소속 회사명, 직급, 성명, 연락처(휴대폰 또는 이메일), 설문 응답</td></tr>
 <tr><th>이용 목적</th><td>사이트 이용자 현황 파악, 서비스 개선</td></tr>
 <tr><th>보유 기간</th><td>수집일로부터 1년 (기간 경과 후 지체 없이 파기)</td></tr>
 <tr><th>거부 권리</th><td>동의를 거부하실 수 있으며, 거부 시 본 사이트 이용이 제한됩니다.</td></tr>
-<tr><th>문의</th><td>코리아디앤아이 손재식 과장</td></tr>
+<tr><th>문의</th><td>코리아디앤아이 손재식 과장(010-5026-8086)</td></tr>
 </table></div>
 <label class="sv-chk"><input type="checkbox" name="agree"> 위 내용을 확인하였으며 개인정보 수집·이용에 동의합니다.</label>
 </fieldset>
@@ -80,6 +80,7 @@
 <div class="sv-row"><span>소속 회사</span><input type="text" name="company" maxlength="60" autocomplete="organization"></div>
 <div class="sv-row"><span>직급</span><input type="text" name="position" maxlength="30" autocomplete="organization-title"></div>
 <div class="sv-row"><span>성명</span><input type="text" name="name" maxlength="30" autocomplete="name"></div>
+<div class="sv-row"><span>연락처</span><input type="text" name="contact" maxlength="60" autocomplete="tel" placeholder="휴대폰 번호 또는 이메일"></div>
 </fieldset>
 
 <fieldset><legend>만족도</legend>${qs}</fieldset>
@@ -102,7 +103,9 @@
       e.preventDefault();
       const v = n => (f.elements[n].value || '').trim();
       if (!f.elements.agree.checked) return (err.textContent = '개인정보 수집·이용에 동의해 주세요.');
-      if (!v('company') || !v('position') || !v('name')) return (err.textContent = '소속 회사, 직급, 성명을 모두 입력해 주세요.');
+      if (!v('company') || !v('position') || !v('name') || !v('contact')) return (err.textContent = '소속 회사, 직급, 성명, 연락처를 모두 입력해 주세요.');
+      const ct = v('contact');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ct) && !/^0\d{1,2}[-\s.]?\d{3,4}[-\s.]?\d{4}$/.test(ct)) return (err.textContent = '연락처는 휴대폰 번호(예: 010-1234-5678) 또는 이메일로 입력해 주세요.');
       const scores = ITEMS.map((_, i) => { const c = f.querySelector(`input[name=q${i}]:checked`); return c ? +c.value : 0; });
       const miss = scores.findIndex(x => !x);
       if (miss >= 0) return (err.textContent = `만족도 ${miss + 1}번 문항을 선택해 주세요.`);
@@ -111,7 +114,7 @@
       btn.disabled = true; btn.textContent = '제출 중…';
       const body = JSON.stringify({
         event: 'survey', ver: VER, agree: true,
-        company: v('company'), position: v('position'), name: v('name'),
+        company: v('company'), position: v('position'), name: v('name'), contact: v('contact'),
         items: ITEMS, scores, suggest: v('suggest'), page: location.pathname, ua: navigator.userAgent.slice(0, 200),
       });
       fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body })

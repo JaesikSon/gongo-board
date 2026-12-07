@@ -12,7 +12,7 @@
  *  ※ 코드를 고친 뒤에는 배포 → 배포 관리 → 연필(수정) → 버전: 새 버전 → 배포 (URL 유지)
  *
  * 저장 위치
- *  - 시트 '설문_응답' : 이용자 등록·만족도 설문 (동의·소속·직급·성명·5문항·건의사항)
+ *  - 시트 '설문_응답' : 이용자 등록·만족도 설문 (동의·소속·직급·성명·연락처·5문항·건의사항)
  *    ※ 개인정보 보유기간 1년 — 기간이 지난 행은 운영자가 삭제
  *  - 시트 'DIY_로그'  : 이벤트별 1행 (동의·단계 완료·결과·다운로드)
  *  - 시트 'DIY_파일'  : 업로드 파일 목록 + 드라이브 링크 + 변환 마크다운
@@ -34,11 +34,12 @@ function doPost(e) {
       // 이용자 등록·만족도 설문 (개인정보 수집·이용 동의한 응답만 저장)
       if (d.agree !== true) return ContentService.createTextOutput('no-consent');
       const items = (d.items || []).map(String);
-      const sh = sheet_(ss, '설문_응답', ['시각', '설문버전', '동의', '소속 회사', '직급', '성명'].concat(items.map((t, i) => (i + 1) + '. ' + t)).concat(['평균', '건의사항', '접속 페이지', '브라우저']));
+      const sh = sheet_(ss, '설문_응답', ['시각', '설문버전', '동의', '소속 회사', '직급', '성명', '연락처'].concat(items.map((t, i) => (i + 1) + '. ' + t)).concat(['평균', '건의사항', '접속 페이지', '브라우저']));
+      if (sh.getRange(1, 7).getValue() !== '연락처') { sh.insertColumnAfter(6); sh.getRange(1, 7).setValue('연락처'); }   // 연락처 칸 추가 전 만든 시트 보정
       const sc = (d.scores || []).map(Number);
       const avg = sc.length ? Math.round(sc.reduce((a, b) => a + b, 0) / sc.length * 10) / 10 : '';
       const clip = (x, n) => String(x || '').slice(0, n);
-      sh.appendRow([new Date(), clip(d.ver, 30), '동의', clip(d.company, 60), clip(d.position, 30), clip(d.name, 30)]
+      sh.appendRow([new Date(), clip(d.ver, 30), '동의', clip(d.company, 60), clip(d.position, 30), clip(d.name, 30), clip(d.contact, 60)]
         .concat(sc).concat([avg, clip(d.suggest, 2000), clip(d.page, 100), clip(d.ua, 200)]));
       return ContentService.createTextOutput('ok');
     }
