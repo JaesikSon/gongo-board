@@ -141,6 +141,127 @@ sources:
   - {name: 포천도시공사, sido: 경기, type: 지방공기업, homepage: "https://www.pcuc.kr"}
   - {name: 광주도시관리공사, sido: 경기, type: 지방공기업, homepage: "https://www.gumc.or.kr", boards: ["https://www.gumc.or.kr/news/bidding"]}
 
+  # ── 지자체(시·군청) — 시가 직접 내는 부지 개발 공모 ──────────────────
+  - name: 안양시청
+    sido: 경기
+    type: 지자체
+    homepage: "https://www.anyang.go.kr/main/index.do"
+    boards: ["https://www.anyang.go.kr/main/selectEminwonList.do?key=4101&notAncmtSeCode=01,04", "https://www.anyang.go.kr/main/selectEminwonList.do?key=4103&notAncmtSeCode=02"]  # 고시공고, 입찰공고
+
+  - name: 서울시청
+    sido: 서울
+    type: 지자체
+    homepage: "https://www.seoul.go.kr"
+    boards:
+      - "https://www.seoul.go.kr/news/news_notice.do"
+  - name: 인천시청
+    sido: 인천
+    type: 지자체
+    homepage: "https://www.incheon.go.kr"
+    boards:
+      - "http://announce.incheon.go.kr/citynet/jsp/sap/SAPGosiBizProcess.do?command=searchList&flag=gosiGL&svp=Y&sido=ic"
+  - name: 수원시청
+    sido: 경기
+    type: 지자체
+    homepage: "https://www.suwon.go.kr"
+    boards:
+      - "https://www.suwon.go.kr/sw-www/www04/www04-06.jsp"
+  - name: 성남시청
+    sido: 경기
+    type: 지자체
+    homepage: "https://www.seongnam.go.kr"
+    boards:
+      - "https://www.seongnam.go.kr/pm010301"
+      - "https://www.seongnam.go.kr/pm010302"
+  - name: 고양시청
+    sido: 경기
+    type: 지자체
+    homepage: "https://www.goyang.go.kr"
+    boards:
+      - "https://www.goyang.go.kr/www/link/BD_notice.do?se=04,05"
+      - "https://www.goyang.go.kr/www/link/BD_bidding.do"
+  - name: 용인시청
+    sido: 경기
+    type: 지자체
+    homepage: "https://www.yongin.go.kr"
+    boards:
+      - "https://www.yongin.go.kr/home/yiNw/yiNwStable/yiNwStable02/yiNwStable02_01.jsp"
+      - "https://www.yongin.go.kr/home/yiNw/yiNwInfo/yiNwInfo01/yiNwInfo01_01.jsp"
+  - name: 화성시청
+    sido: 경기
+    type: 지자체
+    homepage: "https://www.hscity.go.kr"
+    boards:
+      - "https://www.hscity.go.kr/www/gosi/BD_notice.do"
+      - "https://www.hscity.go.kr/www/gosi/BD_bidding.do"
+  - name: 안산시청
+    sido: 경기
+    type: 지자체
+    homepage: "https://www.ansan.go.kr"
+    boards:
+      - "https://www.ansan.go.kr/www/common/bbs/selectPageListBbs.do?bbs_code=WWW13"
+      - "https://www.ansan.go.kr/www/common/bbs/selectPageListBbs.do?bbs_code=WWW15"
+  - name: 평택시청
+    sido: 경기
+    type: 지자체
+    homepage: "https://www.pyeongtaek.go.kr"
+    boards:
+      - "https://www.pyeongtaek.go.kr/pyeongtaek/saeol/gosi/list.do?mid=0401020100"
+      - "https://www.pyeongtaek.go.kr/pyeongtaek/contents.do?mid=0401030000"
+  - name: 시흥시청
+    sido: 경기
+    type: 지자체
+    homepage: "https://www.siheung.go.kr"
+    boards:
+      - "https://www.siheung.go.kr/main/contents.do?mId=0401040100"
+  - name: 파주시청
+    sido: 경기
+    type: 지자체
+    homepage: "https://www.paju.go.kr"
+    boards:
+      - "https://www.paju.go.kr/user/board/BD_board.list.do?bbsCd=1022&q_ctgCd=4063"
+  - name: 김포시청
+    sido: 경기
+    type: 지자체
+    homepage: "https://www.gimpo.go.kr"
+    boards:
+      - "https://www.gimpo.go.kr/portal/ntfcPblancList.do?key=1004&cate_cd=1&searchCnd=40900000000"
+      - "https://www.gimpo.go.kr/portal/ntfcPblancList.do?key=3915&cate_cd=2&searchCnd=40900000000"
+  - name: 의정부시청
+    sido: 경기
+    type: 지자체
+    homepage: "https://www.ui4u.go.kr"
+    boards:
+      - "https://www.ui4u.go.kr/portal/contents.do?mId=0301040000"
+  - name: 광명시청
+    sido: 경기
+    type: 지자체
+    homepage: "https://www.gm.go.kr"
+    boards:
+      - "https://www.gm.go.kr/pt/user/nftcBbs/BD_selectNftcBbsList.do?q_nftcBbsCode=1001"
+      - "https://www.gm.go.kr/pt/user/nftcBbs/BD_selectNftcBbsList.do?q_nftcBbsCode=1003"
+  - name: 하남시청
+    sido: 경기
+    type: 지자체
+    homepage: "https://www.hanam.go.kr"
+    boards:
+      - "https://www.hanam.go.kr/www/selectGosiList.do?key=171&not_ancmt_se_code=01,04"
+      - "https://www.hanam.go.kr/www/selectGosiList.do?key=175&not_ancmt_se_code=02"
+  - name: 과천시청
+    sido: 경기
+    type: 지자체
+    homepage: "https://www.gccity.go.kr"
+    boards:
+      - "https://www.gccity.go.kr/portal/saeol/gosi/list.do?mId=0301040000"
+      - "https://www.gccity.go.kr/portal/bbs/list.do?ptIdx=391&mId=0301090000"
+  - name: 광주시청(경기)
+    sido: 경기
+    type: 지자체
+    homepage: "https://www.gjcity.go.kr"
+    boards:
+      - "https://www.gjcity.go.kr/portal/contents.do?mId=0202010000"
+  # 부천시청·남양주시청: 접속 차단(개발자도구 감지 등)으로 제외
+
   # ── 중앙 공공기관 (역세권·철도부지·국유지 개발 공모) ─────────────────
   - name: 국가철도공단
     sido: ""

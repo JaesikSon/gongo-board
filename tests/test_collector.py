@@ -527,3 +527,11 @@ def test_board_read_without_matching_notice_is_ok(monkeypatch):
     monkeypatch.setattr(boards, "_render_available", lambda: False)
     recs, st = boards.collect_one({"name": "X공사", "boards": ["https://ex.or.kr/b"]}, "2026-08-01", 6)
     assert recs == [] and st["ok"] is True and "게시판 정상" in st["message"]
+
+
+def test_city_site_ppp_title():
+    from common import is_ppp_title, dev_category
+    assert is_ppp_title("안양시청사 부지 기업허브 조성사업 사업자 모집 공고")
+    assert dev_category("안양시청사 부지 기업허브 조성사업 사업자 모집 공고") == "민관합동 공모"
+    assert not is_ppp_title("OO공원 부지 매점 위탁 운영 사업자 모집 공고")
+    assert not is_ppp_title("시청사 부지 기업허브 조성사업 사업설명회 개최 안내")
