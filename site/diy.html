@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>사업성 DIY</title>
 <meta name="description" content="지번·설계개요·분양가만 넣으면 사업성 엑셀을 만들어 주는 단계별 입력 도구">
+<script>/* ?embed=1: 시너지협의체 보드 등 다른 페이지 안에 넣어 쓸 때 자체 머리글·탭 숨김 */
+try{if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('embed')}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -20,6 +22,9 @@
 :root[data-theme="dark"]{--bg:#141517;--panel:#1c1e21;--ink:#e9e8e4;--muted:#9a9ea5;--line:#2c2f33;
   --accent:#6fc2a2;--accent-soft:#1f3029;--warn:#f08a70;--warn-soft:#3a241e;--new:#8fb0ff;--new-soft:#1f2740;--chip:#26292d;--key:#3a2a1e;--inp:#2e2a1c}
 *{box-sizing:border-box}
+html.embed header,html.embed .tabs{display:none}
+html.embed .wrap{padding-top:4px;padding-bottom:20px}
+html.embed body{background:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Noto Sans KR",system-ui,sans-serif}
 a{color:inherit}
 header{padding:28px 20px 6px;max-width:1180px;margin:0 auto}
